@@ -40,7 +40,23 @@ export function EventManager({
   const [memberInputs, setMemberInputs] = useState(["", "", ""]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [viewMode, setViewMode] = useState<"list" | "team">("list");
+  const [searchQuery, setSearchQuery] = useState("");
   const [editingParticipant, setEditingParticipant] = useState<Participant | null>(null);
+
+  const filteredParticipants = participants.filter((p) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      p.name.toLowerCase().includes(q) ||
+      (p.projectTitle || "").toLowerCase().includes(q) ||
+      (p.members || []).some((m) => m.toLowerCase().includes(q)) ||
+      (p.grade || "").toLowerCase().includes(q) ||
+      (p.location && String(p.location).includes(q)) ||
+      (p.table && String(p.table).includes(q)) ||
+      (p.parentEmail || "").toLowerCase().includes(q) ||
+      (p.projectCategory || "").toLowerCase().includes(q)
+    );
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const CATEGORIES = [
@@ -511,10 +527,10 @@ export function EventManager({
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold">
-            Participants ({participants.length})
+            Participants ({filteredParticipants.length}{filteredParticipants.length !== participants.length ? ` of ${participants.length}` : ""})
             <span className="text-muted-foreground font-normal ml-1">
-              · {participants.filter((p) => p.type === "team").length} teams
-              · {participants.filter((p) => p.type !== "team").length} individual
+              · {filteredParticipants.filter((p) => p.type === "team").length} teams
+              · {filteredParticipants.filter((p) => p.type !== "team").length} individual
             </span>
           </h2>
           {/* View toggle */}
@@ -542,6 +558,18 @@ export function EventManager({
           </div>
         </div>
 
+        {/* Search */}
+        {participants.length > 5 && (
+          <div className="mb-3">
+            <Input
+              placeholder="Search by name, project, location, grade..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-9 text-sm"
+            />
+          </div>
+        )}
+
         {participants.length === 0 ? (
           <FadeIn>
             <p className="text-sm text-muted-foreground py-8 text-center">
@@ -552,14 +580,14 @@ export function EventManager({
           /* ── TEAM VIEW ── */
           <div className="space-y-4">
             {/* Teams */}
-            {participants.filter((p) => p.type === "team").length > 0 && (
+            {filteredParticipants.filter((p) => p.type === "team").length > 0 && (
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-2">
-                  Teams ({participants.filter((p) => p.type === "team").length})
+                  Teams ({filteredParticipants.filter((p) => p.type === "team").length})
                 </p>
                 <div className="space-y-2">
                   <AnimatePresence mode="popLayout">
-                    {participants.filter((p) => p.type === "team").map((p) => (
+                    {filteredParticipants.filter((p) => p.type === "team").map((p) => (
                       <motion.div
                         key={p.id}
                         layout
@@ -637,14 +665,14 @@ export function EventManager({
             )}
 
             {/* Individuals */}
-            {participants.filter((p) => p.type !== "team").length > 0 && (
+            {filteredParticipants.filter((p) => p.type !== "team").length > 0 && (
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-2">
-                  Individual ({participants.filter((p) => p.type !== "team").length})
+                  Individual ({filteredParticipants.filter((p) => p.type !== "team").length})
                 </p>
                 <div className="space-y-2">
                   <AnimatePresence mode="popLayout">
-                    {participants.filter((p) => p.type !== "team").map((p) => (
+                    {filteredParticipants.filter((p) => p.type !== "team").map((p) => (
                       <motion.div
                         key={p.id}
                         layout
@@ -686,7 +714,7 @@ export function EventManager({
           /* ── LIST VIEW ── */
           <div className="space-y-2">
             <AnimatePresence mode="popLayout">
-              {participants.map((p) => (
+              {filteredParticipants.map((p) => (
                 <motion.div
                   key={p.id}
                   layout

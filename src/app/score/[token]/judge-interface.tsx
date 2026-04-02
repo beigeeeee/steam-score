@@ -35,6 +35,7 @@ export function JudgeInterface({ event }: { event: Event }) {
   const [registered, setRegistered] = useState(false);
   const [rubricAcknowledged, setRubricAcknowledged] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
+  const [search, setSearch] = useState("");
   const [selectedParticipant, setSelectedParticipant] = useState<{
     id: string;
     name: string;
@@ -353,6 +354,18 @@ export function JudgeInterface({ event }: { event: Event }) {
           </div>
         </BlurFade>
 
+        {/* Search */}
+        {event.participants.length > 5 && (
+          <div className="mb-4">
+            <Input
+              placeholder="Search by name, project, or location..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-10"
+            />
+          </div>
+        )}
+
         {scoreError && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -373,7 +386,20 @@ export function JudgeInterface({ event }: { event: Event }) {
         ) : (
           <div className="space-y-2">
             <AnimatePresence>
-              {event.participants.map((p, i) => (
+              {event.participants
+                .filter((p) => {
+                  if (!search.trim()) return true;
+                  const q = search.toLowerCase();
+                  return (
+                    p.name.toLowerCase().includes(q) ||
+                    (p.projectTitle || "").toLowerCase().includes(q) ||
+                    (p.members || []).some((m) => m.toLowerCase().includes(q)) ||
+                    (p.location && String(p.location).includes(q)) ||
+                    (p.table && String(p.table).includes(q)) ||
+                    (p.grade || "").toLowerCase().includes(q)
+                  );
+                })
+                .map((p, i) => (
                 <motion.div
                   key={p.id}
                   initial={{ opacity: 0, y: 12 }}
