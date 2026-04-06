@@ -107,8 +107,12 @@ export function ParticipantCard({
             </div>
           )}
           {type === "team" && members && members.length > 0 && (
-            <div className="text-[10px] text-muted-foreground/60 truncate mt-0.5">
-              {members.join(", ")}
+            <div className="flex items-center gap-1 mt-1 flex-wrap">
+              {members.map((m, i) => (
+                <span key={i} className="text-[10px] bg-primary/5 text-primary/70 px-1.5 py-0.5 rounded-full">
+                  {m}
+                </span>
+              ))}
             </div>
           )}
         </div>
