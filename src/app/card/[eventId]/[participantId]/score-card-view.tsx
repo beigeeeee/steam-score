@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { BlurFade } from "@/components/reactbits/blur-fade";
 import { CountUp } from "@/components/reactbits/count-up";
+import { AppHeader } from "@/components/app-header";
 import { cn } from "@/lib/utils";
 import { getScoreLevel, RIBBONS, assignRibbon } from "@/lib/schemas";
 
@@ -41,7 +42,9 @@ export function ScoreCardView({
 }: Props) {
   if (!stats) {
     return (
-      <div className="min-h-dvh flex items-center justify-center p-6 bg-background">
+      <div className="min-h-dvh bg-background flex flex-col">
+        <AppHeader title={participantName} backLabel="Back" />
+        <div className="flex-1 flex items-center justify-center p-6">
         <BlurFade>
           <div className="text-center space-y-3">
             <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center mx-auto">
@@ -55,6 +58,7 @@ export function ScoreCardView({
             </p>
           </div>
         </BlurFade>
+        </div>
       </div>
     );
   }
@@ -67,14 +71,16 @@ export function ScoreCardView({
   ];
 
   return (
-    <div className="min-h-dvh bg-background relative overflow-hidden">
+    <div className="min-h-dvh bg-background relative overflow-hidden flex flex-col">
+      <AppHeader title={participantName} subtitle={eventName} backLabel="Back" />
+
       {/* Subtle top gradient */}
       <div className="absolute top-0 inset-x-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.06),transparent_70%)]" />
 
-      <div className="p-6 max-w-md mx-auto relative z-10">
+      <div className="flex-1 p-6 max-w-md mx-auto relative z-10 w-full">
         {/* Header */}
         <BlurFade delay={0.1}>
-          <div className="text-center mb-2 pt-4">
+          <div className="text-center mb-2">
             <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-medium">
               {eventName}
             </p>
