@@ -61,9 +61,9 @@ export function JudgeInterface({ event, token }: { event: Event; token: string }
 
   function handleExit() {
     localStorage.removeItem(`judge-${event.id}`);
-    setRegistered(false);
-    setJudgeName("");
+    localStorage.removeItem(`rubric-ack-${event.id}`);
     setShowExitDialog(false);
+    router.push("/");
   }
 
   function handleBack() {
