@@ -17,9 +17,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { useRouter } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { ParticipantCard } from "@/components/participant-card";
-import { ScoreForm } from "@/components/score-form";
 import { RubricModal } from "@/components/rubric-modal";
 import { useScores } from "@/hooks/use-scores";
 
@@ -30,20 +30,13 @@ interface Event {
   participants: { id: string; name: string; projectTitle: string; grade?: string; type?: string; members?: string[]; table?: number; location?: number }[];
 }
 
-export function JudgeInterface({ event }: { event: Event }) {
+export function JudgeInterface({ event, token }: { event: Event; token: string }) {
+  const router = useRouter();
   const [judgeName, setJudgeName] = useState("");
   const [registered, setRegistered] = useState(false);
   const [rubricAcknowledged, setRubricAcknowledged] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [search, setSearch] = useState("");
-  const [selectedParticipant, setSelectedParticipant] = useState<{
-    id: string;
-    name: string;
-    projectTitle: string;
-    grade?: string;
-    type?: string;
-    members?: string[];
-  } | null>(null);
 
   const { scores, error: scoreError } = useScores(event.id);
 
@@ -416,7 +409,7 @@ export function JudgeInterface({ event }: { event: Event }) {
                     location={p.location}
                     scored={scoredIds.has(p.id)}
                     noShow={noShowIds.has(p.id)}
-                    onClick={() => setSelectedParticipant(p)}
+                    onClick={() => router.push(`/score/${token}/rate/${p.id}`)}
                   />
                 </motion.div>
               ))}
@@ -431,18 +424,6 @@ export function JudgeInterface({ event }: { event: Event }) {
         </BlurFade>
       </div>
 
-      {selectedParticipant && (
-        <ScoreForm
-          eventId={event.id}
-          participantId={selectedParticipant.id}
-          participantName={selectedParticipant.name}
-          projectTitle={selectedParticipant.projectTitle}
-          judgeName={judgeName}
-          open={!!selectedParticipant}
-          onClose={() => setSelectedParticipant(null)}
-          onScored={() => {}}
-        />
-      )}
     </div>
   );
 }

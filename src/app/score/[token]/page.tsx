@@ -55,5 +55,5 @@ export default async function ScorePage({ params }: Props) {
     );
   }
 
-  return <JudgeInterface event={event} />;
+  return <JudgeInterface event={event} token={token} />;
 }
