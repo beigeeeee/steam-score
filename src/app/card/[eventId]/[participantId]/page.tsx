@@ -34,12 +34,26 @@ export default async function ScoreCardPage({ params }: Props) {
   const aggregated = aggregateScores(scores);
   const stats = aggregated.get(participantId);
 
+  // Build per-judge breakdown
+  const judgeScores = scores
+    .filter((s) => !s.noShow)
+    .map((s) => ({
+      judgeName: s.judgeName,
+      creativity: s.creativity,
+      thoroughness: s.thoroughness,
+      clarity: s.clarity,
+      studentIndependence: s.studentIndependence,
+      total: s.total,
+      feedback: s.feedback || "",
+    }));
+
   return (
     <ScoreCardView
       eventName={event.name as string}
       eventDate={event.date as string}
       participantName={participant.name as string}
       projectTitle={participant.projectTitle as string}
+      judgeScores={judgeScores}
       stats={
         stats
           ? {

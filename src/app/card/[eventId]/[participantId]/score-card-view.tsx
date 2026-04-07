@@ -25,11 +25,22 @@ interface Stats {
   feedbacks: { judgeName: string; text: string }[];
 }
 
+interface JudgeScore {
+  judgeName: string;
+  creativity: number;
+  thoroughness: number;
+  clarity: number;
+  studentIndependence: number;
+  total: number;
+  feedback: string;
+}
+
 interface Props {
   eventName: string;
   eventDate: string;
   participantName: string;
   projectTitle: string;
+  judgeScores?: JudgeScore[];
   stats: Stats | null;
 }
 
@@ -38,6 +49,7 @@ export function ScoreCardView({
   eventDate,
   participantName,
   projectTitle,
+  judgeScores = [],
   stats,
 }: Props) {
   if (!stats) {
@@ -171,6 +183,57 @@ export function ScoreCardView({
                   <p className="text-[11px] text-muted-foreground text-right font-medium">
                     — {f.judgeName}
                   </p>
+                </motion.div>
+              ))}
+            </div>
+          </BlurFade>
+        )}
+
+        {/* Judge Breakdown */}
+        {judgeScores.length > 0 && (
+          <BlurFade delay={0.65}>
+            <div className="space-y-3 mb-8">
+              <h2 className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">
+                Judges ({judgeScores.length})
+              </h2>
+              {judgeScores.map((j, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7 + i * 0.08 }}
+                  className="border rounded-xl p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] font-bold">
+                        {j.judgeName.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="text-sm font-medium">{j.judgeName}</span>
+                    </div>
+                    <span className="text-sm font-bold tabular-nums">{j.total}/20</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1 text-center">
+                    {[
+                      { label: "Cre", value: j.creativity },
+                      { label: "Thor", value: j.thoroughness },
+                      { label: "Cla", value: j.clarity },
+                      { label: "Ind", value: j.studentIndependence },
+                    ].map((cat) => (
+                      <div key={cat.label} className={cn(
+                        "py-1 rounded text-xs tabular-nums",
+                        cat.value >= 4 ? "bg-emerald-50 text-emerald-700" :
+                        cat.value === 3 ? "bg-amber-50 text-amber-700" :
+                        "bg-red-50 text-red-600"
+                      )}>
+                        <span className="font-semibold">{cat.value}</span>
+                        <span className="text-[9px] text-muted-foreground ml-0.5">{cat.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {j.feedback && (
+                    <p className="text-xs text-muted-foreground italic">&ldquo;{j.feedback}&rdquo;</p>
+                  )}
                 </motion.div>
               ))}
             </div>
