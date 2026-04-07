@@ -17,7 +17,7 @@ interface Props {
   eventId: string;
   eventName: string;
   leaderboardMode: string;
-  participants: Record<string, { name: string; projectTitle: string; grade?: string; location?: number; table?: number }>;
+  participants: Record<string, { name: string; projectTitle: string; grade?: string; location?: number; table?: number; type?: string; members?: string[] }>;
 }
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -289,18 +289,38 @@ export function LeaderboardView({
 
                             {/* Info + Bar */}
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-medium text-sm truncate">{entry.participant.name}</span>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-medium text-sm">{entry.participant.name}</span>
+                                {entry.participant.type === "team" && (
+                                  <span className="text-[9px] font-medium bg-primary/10 text-primary px-1.5 py-0.5 rounded shrink-0">
+                                    Team
+                                  </span>
+                                )}
                                 {entry.participant.grade && (
                                   <span className="text-[9px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded shrink-0">
                                     {entry.participant.grade}
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-muted-foreground truncate">
-                                {entry.participant.projectTitle}
+                              {/* Team members */}
+                              {entry.participant.type === "team" && entry.participant.members && entry.participant.members.length > 0 && (
+                                <div className="flex items-center gap-1 mt-1 flex-wrap">
+                                  {entry.participant.members.map((m, mi) => (
+                                    <span key={mi} className="text-[10px] bg-primary/5 text-primary/70 px-1.5 py-0.5 rounded-full">
+                                      {m}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-xs text-muted-foreground">
+                                  {entry.participant.projectTitle}
+                                </span>
                                 {entry.participant.table && (
-                                  <span className="ml-1.5 text-[10px] opacity-70">· Table {entry.participant.table}</span>
+                                  <span className="text-[10px] text-muted-foreground/60">· Table {entry.participant.table}</span>
+                                )}
+                                {entry.participant.location && (
+                                  <span className="text-[10px] text-muted-foreground/60">· Loc {entry.participant.location}</span>
                                 )}
                               </div>
                               <div className="mt-2 h-2 bg-muted rounded-full overflow-hidden">
