@@ -597,7 +597,10 @@ export function EventManager({
                         className="p-4 rounded-xl border border-primary/20 bg-primary/[0.02] group hover:bg-primary/[0.04] transition-colors"
                       >
                         <div className="flex items-start justify-between mb-2">
-                          <div>
+                          <div
+                            className="cursor-pointer flex-1"
+                            onClick={() => router.push(`/card/${eventId}/${p.id}`)}
+                          >
                             <div className="flex items-center gap-2">
                               <span className="font-semibold text-sm">{p.name}</span>
                               <span className="text-[10px] font-medium bg-primary/10 text-primary px-1.5 py-0.5 rounded">
@@ -681,7 +684,10 @@ export function EventManager({
                         exit={{ opacity: 0, x: -200, transition: { duration: 0.25 } }}
                         className="flex items-center justify-between p-3 rounded-lg border group hover:bg-muted/30 transition-colors"
                       >
-                        <div className="min-w-0 mr-3">
+                        <div
+                          className="min-w-0 mr-3 flex-1 cursor-pointer"
+                          onClick={() => router.push(`/card/${eventId}/${p.id}`)}
+                        >
                           <div className="font-medium text-sm">{p.name}</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
                             {p.projectTitle && <span>{p.projectTitle}</span>}
@@ -724,7 +730,10 @@ export function EventManager({
                   transition={{ duration: 0.2 }}
                   className="flex items-center justify-between p-3 rounded-lg border group hover:bg-muted/30 transition-colors"
                 >
-                  <div className="min-w-0 mr-3">
+                  <div
+                    className="min-w-0 mr-3 flex-1 cursor-pointer"
+                    onClick={() => router.push(`/card/${eventId}/${p.id}`)}
+                  >
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-sm">{p.name}</span>
                       {p.type === "team" ? (

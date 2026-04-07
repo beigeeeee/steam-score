@@ -7,12 +7,14 @@ interface SpotlightCardProps {
   children: React.ReactNode;
   className?: string;
   spotlightColor?: string;
+  onClick?: () => void;
 }
 
 export function SpotlightCard({
   children,
   className = "",
   spotlightColor = "rgba(16, 185, 129, 0.08)",
+  onClick,
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -31,6 +33,7 @@ export function SpotlightCard({
       ref={ref}
       onMouseMove={handleMouse}
       onMouseLeave={() => setOpacity(0)}
+      onClick={onClick}
       className={cn("relative overflow-hidden", className)}
     >
       <div

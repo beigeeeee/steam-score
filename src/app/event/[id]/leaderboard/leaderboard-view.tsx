@@ -257,7 +257,10 @@ export function LeaderboardView({
                             groupMode !== "none" && rankInGroup < 3 && revealed && "ring-1 ring-primary/20"
                           )}
                         >
-                          <SpotlightCard className="flex items-center gap-4 p-4">
+                          <SpotlightCard
+                            className="flex items-center gap-4 p-4 cursor-pointer"
+                            onClick={() => router.push(`/card/${eventId}/${entry.participantId}`)}
+                          >
                             {/* Rank or location */}
                             <div className="w-10 text-center shrink-0">
                               {sortMode === "score" && displayRank >= 0 && displayRank < 3 ? (
