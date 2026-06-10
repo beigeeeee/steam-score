@@ -15,7 +15,6 @@ import { submitScore, markNoShow } from "@/lib/actions/scores";
 interface ScoringPageProps {
   eventId: string;
   eventName: string;
-  token: string;
   participantId: string;
   participantName: string;
   projectTitle: string;
@@ -28,8 +27,6 @@ interface ScoringPageProps {
 
 export function ScoringPage({
   eventId,
-  eventName,
-  token,
   participantId,
   participantName,
   projectTitle,
@@ -51,11 +48,6 @@ export function ScoringPage({
 
   const total = creativity + thoroughness + clarity + studentIndependence;
 
-  // Get judge name from localStorage
-  const judgeName = typeof window !== "undefined"
-    ? localStorage.getItem(`judge-${eventId}`) || "Judge"
-    : "Judge";
-
   function getScoreColor() {
     if (total >= 16) return "text-primary";
     if (total >= 12) return "text-foreground";
@@ -69,7 +61,6 @@ export function ScoringPage({
     const result = await submitScore({
       eventId,
       participantId,
-      judgeName,
       creativity,
       thoroughness,
       clarity,
@@ -78,31 +69,26 @@ export function ScoringPage({
     });
 
     setSubmitting(false);
-
     if (result.error) {
       setError(result.error);
       return;
     }
 
     setSuccess(true);
-    setTimeout(() => {
-      router.push(`/score/${token}`);
-    }, 1500);
+    setTimeout(() => router.push(`/score/${eventId}`), 1500);
   }
 
   async function handleNoShow() {
     setSubmitting(true);
     setError(null);
-    const result = await markNoShow({ eventId, participantId, judgeName });
+    const result = await markNoShow({ eventId, participantId });
     setSubmitting(false);
     if (result.error) {
       setError(result.error);
       return;
     }
     setSuccess(true);
-    setTimeout(() => {
-      router.push(`/score/${token}`);
-    }, 1200);
+    setTimeout(() => router.push(`/score/${eventId}`), 1200);
   }
 
   return (
@@ -111,7 +97,7 @@ export function ScoringPage({
         title="Score"
         subtitle={participantName}
         backLabel="Back"
-        backHref={`/score/${token}`}
+        backHref={`/score/${eventId}`}
       />
 
       <AnimatePresence mode="wait">
@@ -128,7 +114,13 @@ export function ScoringPage({
               transition={{ type: "spring", stiffness: 300, damping: 15, delay: 0.1 }}
               className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center"
             >
-              <svg className="w-8 h-8 text-primary" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+              <svg
+                className="w-8 h-8 text-primary"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2.5}
+                stroke="currentColor"
+              >
                 <motion.path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -151,32 +143,36 @@ export function ScoringPage({
             className="flex-1 overflow-y-auto"
           >
             <div className="p-5 max-w-lg mx-auto w-full space-y-6">
-              {/* Participant info */}
               <BlurFade delay={0.05}>
                 <div className="bg-muted/30 rounded-xl p-4">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-lg font-semibold">{participantName}</h2>
                     {type === "team" && (
-                      <span className="text-[10px] font-medium bg-primary/10 text-primary px-1.5 py-0.5 rounded">Team</span>
+                      <span className="text-[10px] font-medium bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+                        Team
+                      </span>
                     )}
                     {grade && (
-                      <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded">Grade {grade}</span>
+                      <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
+                        Grade {grade}
+                      </span>
                     )}
                   </div>
                   {projectTitle && (
                     <p className="text-sm text-muted-foreground mt-0.5">{projectTitle}</p>
                   )}
-                  {/* Team members */}
                   {type === "team" && members && members.length > 0 && (
                     <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                       {members.map((m, i) => (
-                        <span key={i} className="text-[10px] bg-primary/5 text-primary/70 px-2 py-0.5 rounded-full">
+                        <span
+                          key={i}
+                          className="text-[10px] bg-primary/5 text-primary/70 px-2 py-0.5 rounded-full"
+                        >
                           {m}
                         </span>
                       ))}
                     </div>
                   )}
-                  {/* Location + Table */}
                   {(location || table) && (
                     <div className="flex items-center gap-2 mt-2">
                       {location && (
@@ -194,7 +190,6 @@ export function ScoringPage({
                 </div>
               </BlurFade>
 
-              {/* Scoring categories */}
               {[
                 { label: "Creativity", value: creativity, set: setCreativity },
                 { label: "Thoroughness", value: thoroughness, set: setThoroughness },
@@ -202,15 +197,10 @@ export function ScoringPage({
                 { label: "Student Independence", value: studentIndependence, set: setStudentIndependence },
               ].map((cat, i) => (
                 <BlurFade key={cat.label} delay={0.1 + i * 0.06}>
-                  <ScoreInput
-                    label={cat.label}
-                    value={cat.value}
-                    onChange={cat.set}
-                  />
+                  <ScoreInput label={cat.label} value={cat.value} onChange={cat.set} />
                 </BlurFade>
               ))}
 
-              {/* Feedback */}
               <BlurFade delay={0.35}>
                 <div className="space-y-2">
                   <Label htmlFor="feedback">Feedback (optional)</Label>
@@ -229,7 +219,6 @@ export function ScoringPage({
                 </div>
               </BlurFade>
 
-              {/* Error */}
               <AnimatePresence>
                 {error && (
                   <motion.div
@@ -239,14 +228,16 @@ export function ScoringPage({
                     className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg flex items-center justify-between overflow-hidden"
                   >
                     <span>{error}</span>
-                    <button onClick={handleSubmit} className="underline font-medium cursor-pointer ml-2 shrink-0">
+                    <button
+                      onClick={handleSubmit}
+                      className="underline font-medium cursor-pointer ml-2 shrink-0"
+                    >
                       Try again?
                     </button>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* Total */}
               <div className="text-center py-2">
                 <motion.span
                   key={total}
@@ -260,7 +251,6 @@ export function ScoringPage({
                 <span className="text-base text-muted-foreground">/20</span>
               </div>
 
-              {/* Submit + No Show */}
               <div className="space-y-3 pb-8">
                 <Magnet strength={0.08}>
                   <Button
@@ -271,8 +261,19 @@ export function ScoringPage({
                     {submitting ? (
                       <span className="flex items-center gap-2">
                         <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                          />
                         </svg>
                         Submitting...
                       </span>
@@ -288,8 +289,18 @@ export function ScoringPage({
                   disabled={submitting}
                   className="w-full h-10 text-sm font-medium text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-xl transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.5}
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                    />
                   </svg>
                   Student Not Present (No Show)
                 </button>

@@ -1,43 +1,44 @@
+import { redirect, notFound } from "next/navigation";
 import { adminDb } from "@/lib/firebase-admin";
-import { notFound } from "next/navigation";
+import { getSessionUser } from "@/lib/auth/server";
 import { ScoringPage } from "./scoring-page";
 
 interface Props {
-  params: Promise<{ token: string; participantId: string }>;
+  params: Promise<{ eventId: string; participantId: string }>;
 }
 
 export default async function RatePage({ params }: Props) {
-  const { token, participantId } = await params;
+  const { eventId, participantId } = await params;
+  const user = await getSessionUser();
+  if (!user) redirect(`/login?next=/score/${eventId}/rate/${participantId}`);
+  if (user.role !== "judge") redirect("/");
 
-  // Look up event by token
-  const snapshot = await adminDb
+  const grant = await adminDb
     .collection("events")
-    .where("qrToken", "==", token)
-    .limit(1)
+    .doc(eventId)
+    .collection("judges")
+    .doc(user.uid)
     .get();
+  if (!grant.exists) redirect("/judge");
 
-  if (snapshot.empty) notFound();
+  const eventDoc = await adminDb.collection("events").doc(eventId).get();
+  if (!eventDoc.exists) notFound();
 
-  const eventDoc = snapshot.docs[0];
-  const eventData = eventDoc.data();
-
-  // Look up participant
   const participantDoc = await adminDb
     .collection("events")
-    .doc(eventDoc.id)
+    .doc(eventId)
     .collection("participants")
     .doc(participantId)
     .get();
-
   if (!participantDoc.exists) notFound();
 
+  const eventData = eventDoc.data()!;
   const participant = participantDoc.data()!;
 
   return (
     <ScoringPage
       eventId={eventDoc.id}
       eventName={eventData.name as string}
-      token={token}
       participantId={participantId}
       participantName={participant.name as string}
       projectTitle={(participant.projectTitle as string) || ""}

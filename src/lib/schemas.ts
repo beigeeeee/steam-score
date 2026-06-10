@@ -87,11 +87,24 @@ export const participantSchema = z.object({
   type: z.enum(["individual", "team"]).default("individual"),
   members: z.array(z.string().max(100)).max(4).optional().default([]),
   parentEmail: z.string().email("Invalid email").optional().or(z.literal("")),
+  parentPhone: z.string().max(20).optional().default(""),
   needsOutlet: z.boolean().optional().default(false),
   projectCategory: z.string().max(100).optional().default(""),
   table: z.number().int().min(0).optional(),
   location: z.number().int().min(0).optional(),
 });
+
+export const inviteSchema = z.object({
+  type: z.enum(["judge", "parent"]),
+  eventId: z.string(),
+  participantId: z.string().optional(),
+  token: z.string(),
+  createdBy: z.string(),
+  createdAt: z.string(),
+  revoked: z.boolean().default(false),
+});
+
+export type InviteDoc = z.infer<typeof inviteSchema>;
 
 export type ScoreInput = z.infer<typeof scoreSchema>;
 export type EventInput = z.infer<typeof eventSchema>;

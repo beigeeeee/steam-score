@@ -3,11 +3,19 @@
 import { adminDb } from "@/lib/firebase-admin";
 import { eventSchema, participantSchema } from "@/lib/schemas";
 import { nanoid } from "nanoid";
-import { getSessionUid } from "@/lib/actions/auth";
+import { getSessionUser } from "@/lib/auth/server";
+
+async function requireAdmin() {
+  const user = await getSessionUser();
+  if (!user) return { error: "Not authenticated" as const, user: null };
+  if (user.role !== "admin") return { error: "Forbidden" as const, user: null };
+  return { error: null, user };
+}
 
 export async function createEvent(formData: FormData) {
-  const uid = await getSessionUid();
-  if (!uid) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return { error: auth.error };
+  const uid = auth.user.uid;
 
   const parsed = eventSchema.safeParse({
     name: formData.get("name"),
@@ -20,6 +28,7 @@ export async function createEvent(formData: FormData) {
 
   const qrToken = nanoid(8);
   const eventRef = adminDb.collection("events").doc();
+  const now = new Date().toISOString();
 
   await eventRef.set({
     name: parsed.data.name,
@@ -28,15 +37,25 @@ export async function createEvent(formData: FormData) {
     qrToken,
     adminUid: uid,
     leaderboardMode: "live",
-    createdAt: new Date().toISOString(),
+    createdAt: now,
+  });
+
+  await adminDb.collection("invites").doc(qrToken).set({
+    type: "judge",
+    eventId: eventRef.id,
+    participantId: null,
+    token: qrToken,
+    createdBy: uid,
+    createdAt: now,
+    revoked: false,
   });
 
   return { id: eventRef.id, qrToken };
 }
 
 export async function addParticipant(eventId: string, formData: FormData) {
-  const uid = await getSessionUid();
-  if (!uid) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return { error: auth.error };
 
   const membersRaw = formData.get("members") as string | null;
   const members = membersRaw
@@ -104,8 +123,8 @@ export async function updateParticipant(
     location?: number;
   }
 ) {
-  const uid = await getSessionUid();
-  if (!uid) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return { error: auth.error };
 
   await adminDb
     .collection("events")
@@ -129,8 +148,8 @@ export async function updateParticipant(
 }
 
 export async function deleteParticipant(eventId: string, participantId: string) {
-  const uid = await getSessionUid();
-  if (!uid) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return { error: auth.error };
 
   await adminDb
     .collection("events")
@@ -143,8 +162,8 @@ export async function deleteParticipant(eventId: string, participantId: string) 
 }
 
 export async function deleteEvent(eventId: string) {
-  const uid = await getSessionUid();
-  if (!uid) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return { error: auth.error };
 
   const eventRef = adminDb.collection("events").doc(eventId);
 
@@ -167,8 +186,8 @@ export async function updateLeaderboardMode(
   eventId: string,
   mode: "hidden" | "live" | "revealed"
 ) {
-  const uid = await getSessionUid();
-  if (!uid) return { error: "Not authenticated" };
+  const auth = await requireAdmin();
+  if (auth.error) return { error: auth.error };
 
   await adminDb.collection("events").doc(eventId).update({
     leaderboardMode: mode,

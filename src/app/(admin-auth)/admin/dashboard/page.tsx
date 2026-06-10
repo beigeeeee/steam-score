@@ -1,15 +1,8 @@
 import { adminDb } from "@/lib/firebase-admin";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { clearSession, getSessionUid } from "@/lib/actions/auth";
-import { redirect } from "next/navigation";
+import { logoutAndRedirect } from "@/lib/actions/auth";
+import { getSessionUid } from "@/lib/actions/auth";
 import { DashboardClient } from "./dashboard-client";
 import { AppHeader } from "@/components/app-header";
 
@@ -54,8 +47,7 @@ export default async function DashboardPage() {
 
   async function handleLogout() {
     "use server";
-    await clearSession();
-    redirect("/admin/login");
+    await logoutAndRedirect();
   }
 
   return (
@@ -76,10 +68,25 @@ export default async function DashboardPage() {
       />
 
       <div className="flex-1 p-5 max-w-3xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-semibold">Events</h2>
-          <Link href="/admin/event/new">
-            <Button size="sm" className="cursor-pointer">+ New Event</Button>
+        <div className="flex items-end justify-between mb-6 gap-3">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">Events</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {events.length === 0
+                ? "Create your first event to get started"
+                : `${events.length} event${events.length === 1 ? "" : "s"}`}
+            </p>
+          </div>
+          <Link href="/admin/event/new" prefetch className="shrink-0">
+            <Button
+              size="default"
+              className="cursor-pointer h-10 px-4 gap-1.5 shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30 transition-all"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span className="font-semibold">New Event</span>
+            </Button>
           </Link>
         </div>
 

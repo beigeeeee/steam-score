@@ -27,7 +27,7 @@ export function QRSheet({ eventName, qrToken, eventId }: QRSheetProps) {
     setBaseUrl(window.location.origin);
   }, []);
 
-  const scoreUrl = baseUrl ? `${baseUrl}/score/${qrToken}` : `/score/${qrToken}`;
+  const scoreUrl = baseUrl ? `${baseUrl}/invite/${qrToken}` : `/invite/${qrToken}`;
 
   function handleCopy() {
     navigator.clipboard.writeText(scoreUrl);
@@ -144,7 +144,7 @@ export function QRSheet({ eventName, qrToken, eventId }: QRSheetProps) {
             </p>
             <BlurFade delay={1.0}>
               <p className="text-sm text-muted-foreground print:text-base">
-                No account needed. Just scan, enter your name, and score.
+                Sign in with Google or your phone to start scoring.
               </p>
             </BlurFade>
             <BlurFade delay={1.1}>

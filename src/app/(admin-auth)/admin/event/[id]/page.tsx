@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { EventManager } from "./event-manager";
+import { InvitePanel } from "./invite-panel";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -132,6 +133,8 @@ export default async function EventPage({ params }: Props) {
             </Button>
           </Link>
         </div>
+
+        <InvitePanel eventId={event.id} />
 
         <EventManager
           eventId={event.id}

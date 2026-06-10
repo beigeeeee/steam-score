@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { addParticipant, deleteParticipant } from "@/lib/actions/events";
 import { EditParticipantDialog } from "@/components/edit-participant-dialog";
+import { ParentInviteButton } from "./parent-invite-button";
 import { FadeIn } from "@/components/fade-in";
 import { BlurFade } from "@/components/reactbits/blur-fade";
 import { toast } from "sonner";
@@ -42,6 +43,22 @@ export function EventManager({
   const [viewMode, setViewMode] = useState<"list" | "team">("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [editingParticipant, setEditingParticipant] = useState<Participant | null>(null);
+  const [formErrors, setFormErrors] = useState<{
+    name?: string;
+    projectTitle?: string;
+    parentEmail?: string;
+    categories?: string;
+    members?: string;
+  }>({});
+
+  function clearFormError(field: keyof typeof formErrors) {
+    setFormErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
 
   const filteredParticipants = participants.filter((p) => {
     if (!searchQuery.trim()) return true;
@@ -70,26 +87,51 @@ export function EventManager({
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
+    clearFormError("categories");
   }
   const router = useRouter();
 
   async function handleAdd(formData: FormData) {
+    const nextErrors: typeof formErrors = {};
+
+    const name = (formData.get("name") as string | null)?.trim() ?? "";
+    const projectTitle = (formData.get("projectTitle") as string | null)?.trim() ?? "";
+    const parentEmail = (formData.get("parentEmail") as string | null)?.trim() ?? "";
+
+    if (!name) nextErrors.name = "Please fill out this field";
+    if (!projectTitle) nextErrors.projectTitle = "Please fill out this field";
+
+    if (!parentEmail) {
+      nextErrors.parentEmail = "Please fill out this field";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) {
+      nextErrors.parentEmail = "Please enter a valid email address";
+    }
+
+    if (selectedCategories.length === 0) {
+      nextErrors.categories = "Please select at least one category";
+    }
+
+    let teamMembers: string[] = [];
+    if (isTeam) {
+      teamMembers = memberInputs.filter((m) => m.trim());
+      if (teamMembers.length === 0) {
+        nextErrors.members = "Please add at least one team member";
+      } else if (teamMembers.length > 4) {
+        nextErrors.members = "A team can have no more than 4 members";
+      }
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFormErrors(nextErrors);
+      return;
+    }
+
+    setFormErrors({});
     setAdding(true);
 
     if (isTeam) {
-      const members = memberInputs.filter((m) => m.trim());
-      if (members.length === 0) {
-        toast.error("Add at least one team member");
-        setAdding(false);
-        return;
-      }
-      if (members.length > 4) {
-        toast.error("A team can have no more than 4 members");
-        setAdding(false);
-        return;
-      }
       formData.set("type", "team");
-      formData.set("members", members.join(","));
+      formData.set("members", teamMembers.join(","));
     } else {
       formData.set("type", "individual");
     }
@@ -363,17 +405,37 @@ export function EventManager({
             </button>
           </div>
 
-          <form action={handleAdd} className="space-y-3">
+          <form action={handleAdd} noValidate className="space-y-3">
             <div className={`grid ${isTeam ? "grid-cols-2" : "grid-cols-[1fr_1fr_80px]"} gap-3`}>
               <div className="space-y-1.5">
                 <Label htmlFor="name" className="text-xs">
                   {isTeam ? "Team Name" : "Name"}
                 </Label>
-                <Input id="name" name="name" placeholder={isTeam ? "e.g. Team Rocket" : "e.g. Sarah Chen"} required className="h-10" />
+                <Input
+                  id="name"
+                  name="name"
+                  placeholder={isTeam ? "e.g. Team Rocket" : "e.g. Sarah Chen"}
+                  onChange={() => clearFormError("name")}
+                  aria-invalid={!!formErrors.name}
+                  className="h-10"
+                />
+                {formErrors.name && (
+                  <p className="text-[11px] text-destructive font-medium">{formErrors.name}</p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="projectTitle" className="text-xs">Project Title</Label>
-                <Input id="projectTitle" name="projectTitle" placeholder="e.g. Volcano Simulation" required className="h-10" />
+                <Input
+                  id="projectTitle"
+                  name="projectTitle"
+                  placeholder="e.g. Volcano Simulation"
+                  onChange={() => clearFormError("projectTitle")}
+                  aria-invalid={!!formErrors.projectTitle}
+                  className="h-10"
+                />
+                {formErrors.projectTitle && (
+                  <p className="text-[11px] text-destructive font-medium">{formErrors.projectTitle}</p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="grade" className="text-xs">Grade</Label>
@@ -399,8 +461,12 @@ export function EventManager({
                       <div key={i} className="flex gap-2">
                         <Input
                           value={member}
-                          onChange={(e) => updateMember(i, e.target.value)}
+                          onChange={(e) => {
+                            updateMember(i, e.target.value);
+                            clearFormError("members");
+                          }}
                           placeholder={`Member ${i + 1} name`}
+                          aria-invalid={!!formErrors.members}
                           className="h-9 text-sm"
                         />
                         {memberInputs.length > 1 && (
@@ -416,6 +482,9 @@ export function EventManager({
                         )}
                       </div>
                     ))}
+                    {formErrors.members && (
+                      <p className="text-[11px] text-destructive font-medium">{formErrors.members}</p>
+                    )}
                     {memberInputs.length < 4 && (
                       <button
                         type="button"
@@ -433,8 +502,19 @@ export function EventManager({
             {/* Additional fields */}
             <div className="grid grid-cols-[1fr_80px_80px] gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="parentEmail" className="text-xs">Parent Email <span className="text-muted-foreground font-normal">(optional)</span></Label>
-                <Input id="parentEmail" name="parentEmail" type="email" placeholder="parent@email.com" className="h-10" />
+                <Label htmlFor="parentEmail" className="text-xs">Parent Email</Label>
+                <Input
+                  id="parentEmail"
+                  name="parentEmail"
+                  type="email"
+                  placeholder="parent@email.com"
+                  onChange={() => clearFormError("parentEmail")}
+                  aria-invalid={!!formErrors.parentEmail}
+                  className="h-10"
+                />
+                {formErrors.parentEmail && (
+                  <p className="text-[11px] text-destructive font-medium">{formErrors.parentEmail}</p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="table" className="text-xs">Table #</Label>
@@ -447,7 +527,7 @@ export function EventManager({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Project Categories <span className="text-muted-foreground font-normal">(optional, select all that apply)</span></Label>
+              <Label className="text-xs">Project Categories <span className="text-muted-foreground font-normal">(select all that apply)</span></Label>
               <div className="flex flex-wrap gap-1.5">
                 {CATEGORIES.map((cat) => {
                   const selected = selectedCategories.includes(cat);
@@ -459,6 +539,8 @@ export function EventManager({
                       className={`px-2.5 py-1 text-xs rounded-full border transition-colors cursor-pointer ${
                         selected
                           ? "bg-primary text-primary-foreground border-primary"
+                          : formErrors.categories
+                          ? "bg-background text-muted-foreground border-destructive/60 hover:border-primary/50"
                           : "bg-background text-muted-foreground border-input hover:border-primary/50"
                       }`}
                     >
@@ -467,6 +549,9 @@ export function EventManager({
                   );
                 })}
               </div>
+              {formErrors.categories && (
+                <p className="text-[11px] text-destructive font-medium">{formErrors.categories}</p>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -614,6 +699,11 @@ export function EventManager({
                             </div>
                           </div>
                           <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <ParentInviteButton
+                              eventId={eventId}
+                              participantId={p.id}
+                              participantName={p.name}
+                            />
                             <button
                               onClick={() => setEditingParticipant(p)}
                               className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
@@ -770,6 +860,11 @@ export function EventManager({
                     </div>
                   </div>
                   <div className="flex items-center gap-0.5 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                    <ParentInviteButton
+                      eventId={eventId}
+                      participantId={p.id}
+                      participantName={p.name}
+                    />
                     <button
                       onClick={() => setEditingParticipant(p)}
                       className="w-8 h-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"

@@ -124,7 +124,7 @@ function Hero() {
         <BlurFade delay={0.5}>
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
             <Magnet strength={0.12}>
-              <Link href="/admin/login">
+              <Link href="/login">
                 <Button size="lg" className="h-14 px-8 text-base cursor-pointer shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/25 transition-all">
                   Get Started
                   <svg className="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -395,13 +395,13 @@ function CTA() {
 
         <BlurFade delay={0.2}>
           <p className="text-muted-foreground text-lg max-w-md mx-auto">
-            Set up in 2 minutes. No credit card. No accounts for judges. Just science.
+            Set up in 2 minutes. No credit card. Sign in with Google or phone. Just science.
           </p>
         </BlurFade>
 
         <BlurFade delay={0.3}>
           <Magnet strength={0.12}>
-            <Link href="/admin/login">
+            <Link href="/login">
               <Button size="lg" className="h-14 px-10 text-base cursor-pointer shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/25 transition-all">
                 Start for free
                 <svg className="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">

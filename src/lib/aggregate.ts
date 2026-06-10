@@ -1,5 +1,6 @@
 export interface Score {
   participantId: string;
+  judgeUid?: string;
   judgeName: string;
   creativity: number;
   thoroughness: number;
